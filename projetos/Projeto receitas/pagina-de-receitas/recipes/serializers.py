@@ -1,27 +1,30 @@
 from django.contrib.auth.models import User
 from rest_framework import serializers
-from .models import Category, Tag
+from .models import Category, Tag, Recipe
 
 
-class TagSerializer(serializers.Serializer):
-    id = serializers.IntegerField()
-    name = serializers.CharField(max_length=255)
-    slug = serializers.SlugField()
+class TagSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Tag
+        fields = ['id', 'name', 'slug']
+    #id = serializers.IntegerField()
+    #name = serializers.CharField(max_length=255)
+    #slug = serializers.SlugField()
 
-class RecipeSerializer(serializers.Serializer):
-    id = serializers.IntegerField()
-    title = serializers.CharField(max_length=65)
-    description = serializers.CharField(max_length=165)
-    public = serializers.BooleanField(source='is_published')
-    preparation = serializers.SerializerMethodField()
-    category_name = serializers.StringRelatedField(source='category')
-    id_category = serializers.PrimaryKeyRelatedField(source='category', queryset=Category.objects.all())
-    author_name = serializers.StringRelatedField(source='author')
-    id_author = serializers.PrimaryKeyRelatedField(source='author', queryset=User.objects.all())
-    tags = serializers.PrimaryKeyRelatedField(queryset=Tag.objects.all(), many=True)
-    tags_objects = TagSerializer(source='tags', many=True)
+class RecipeSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Recipe
+        fields = ['author','id', 'title', 'description', 'category', 'preparation', 'public', 
+                  'tags_objects' , 'tags', 'tag_links']
+        
+    
+    # Ter abaixo APENAS campos personalizados /// read_only=True, apenas para leitura, não para escrita
+    public = serializers.BooleanField(source='is_published', read_only=True)
+    preparation = serializers.SerializerMethodField(read_only=True)
+    category = serializers.StringRelatedField(read_only=True)
+    tags_objects = TagSerializer(source='tags', many=True, read_only=True)
     tag_links = serializers.HyperlinkedRelatedField(
-        source='tags', queryset=Tag.objects.all(), view_name='recipes:tag_api_v2_tag', many=True)
+        source='tags', view_name='recipes:tag_api_v2_tag', many=True, read_only=True)
 
     def get_preparation(self, Recipe):
         return f"{Recipe.preparation_time} {Recipe.preparation_time_unit}"
