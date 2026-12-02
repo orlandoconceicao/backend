@@ -18,8 +18,10 @@ class RecipeSerializer(serializers.Serializer):
     id_category = serializers.PrimaryKeyRelatedField(source='category', queryset=Category.objects.all())
     author_name = serializers.StringRelatedField(source='author')
     id_author = serializers.PrimaryKeyRelatedField(source='author', queryset=User.objects.all())
-    tags = serializers.PrimaryKeyRelatedField(many=True, queryset=Tag.objects.all())
+    tags = serializers.PrimaryKeyRelatedField(queryset=Tag.objects.all(), many=True)
     tags_objects = TagSerializer(source='tags', many=True)
+    tag_links = serializers.HyperlinkedRelatedField(
+        source='tags', queryset=Tag.objects.all(), view_name='recipes:tag_api_v2_tag', many=True)
 
     def get_preparation(self, Recipe):
         return f"{Recipe.preparation_time} {Recipe.preparation_time_unit}"
