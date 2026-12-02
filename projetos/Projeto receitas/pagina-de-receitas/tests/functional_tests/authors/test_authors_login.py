@@ -39,16 +39,21 @@ class AuthorsLoginTest(AuthorBaseTest):
         self.browser.get(self.live_server_url + reverse('authors:login'))
         # usuario ve o formulario de login
         form = self.browser.find_element(By.CLASS_NAME, 'main-form')
-        # tenta enviar valorez vazios
+        # tenta enviar valores vazios
         username = self.get_by_placeholder(form, 'Ex.: Orlando')
         password = self.get_by_placeholder(form, 'Digite sua senha')
-        username.send_keys(' ')
-        password.send_keys(' ')
-        # envia o formulario
-        form.submit()
-        # ve uma mensagem de erro na tela
-        body_text = self.browser.find_element(By.TAG_NAME, 'body').text
-        self.assertIn('Usuário ou senha incorretos.', body_text)
+        form.find_element(By.CLASS_NAME, 'submit').click()
+
+        self.assertTrue(
+            self.browser.execute_script(
+                'return arguments[0].validity.valueMissing;', username
+            )
+        )
+        self.assertTrue(
+            self.browser.execute_script(
+                'return arguments[0].validity.valueMissing;', password
+            )
+        )
         
     def test_form_login_is_invalid_credentials(self):
         # usuario abre a pagina de login

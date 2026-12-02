@@ -5,7 +5,7 @@ from django.http import JsonResponse
 from django.http import Http404
 from django.db.models import Q
 from tags.models import Tag
-from .models import Recipe
+from ..models import Recipe
 import os
 
 PER_PAGE = int(os.environ.get("PER_PAGE", 3))

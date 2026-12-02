@@ -1,6 +1,7 @@
 from django.urls import path
-from . import views
+from recipes import views
 
+    
 
 # recipes:recipe
 app_name = 'recipes'
@@ -10,9 +11,8 @@ urlpatterns = [
     path('recipes/search/', views.RecipeListViewSearch.as_view(), name='search'),
     path('recipes/category/<int:category_id>/', views.RecipeListViewCategory.as_view(), name='category'),
     path('recipes/<int:id>/', views.RecipeDetail.as_view(), name='recipe'),
-
     path("recipes/api/v1/", views.RecipeListViewHomeAPI.as_view(), name="recipe_api_v1"),
     path("recipes/api/v1/<int:pk>/", views.RecipeDetailAPI.as_view(), name="recipe_api_v1_detail"),
-    
     path("recipes/tags/<slug:slug>/", views.RecipeListViewTag.as_view(), name="tag"),
+    path("recipes/api/v2/", views.recipe_api_list, name="recipe_api_v2"),
 ]

@@ -64,8 +64,8 @@ class Recipe(models.Model):
         if not self.slug:
             slug = f'{slugify(self.title)}'
             self.slug = slug
-            
-            saved = super().save(*args, **kwargs)
+
+        saved = super().save(*args, **kwargs)
 
         if self.cover:
             try:      

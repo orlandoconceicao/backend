@@ -13,7 +13,7 @@ class RecipeHomePageFunctionalTest(RecipeBaseFunctionalTest):
         self.assertIn('Nenhuma receita encontrada', body.text)
         
     
-    @patch('recipes.views.PER_PAGE', new=3)
+    @patch('recipes.views.site.PER_PAGE', new=3)
     def test_recipe_search_input_can_find_correct_recipes(self):
         recipes = self.make_recipe_in_batch()
         # usuário abre a página
@@ -24,7 +24,7 @@ class RecipeHomePageFunctionalTest(RecipeBaseFunctionalTest):
         search_input.send_keys(recipes[0].title)
         search_input.send_keys(Keys.ENTER)
         
-    @patch('recipes.views.PER_PAGE', new=2)
+    @patch('recipes.views.site.PER_PAGE', new=2)
     def test_recipe_home_page_pagination(self):
         self.make_recipe_in_batch()
         # usuario abre a pagina

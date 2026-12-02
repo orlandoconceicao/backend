@@ -1,6 +1,9 @@
+from io import BytesIO
+
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.test import TestCase
 from django.urls import reverse, resolve
+from PIL import Image
 from recipes import views
 from recipes.models import Category, Recipe, User
 
@@ -46,9 +49,11 @@ class RecipeMixing:
         if author_data is None:
             author_data = {}
 
+        image_buffer = BytesIO()
+        Image.new('RGB', (1, 1)).save(image_buffer, format='JPEG')
         cover = SimpleUploadedFile(
             name='cover.jpg',
-            content=b'file_content',
+            content=image_buffer.getvalue(),
             content_type='image/jpeg',
         )
 
