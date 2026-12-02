@@ -1,14 +1,25 @@
+from django.contrib.auth.models import User
 from rest_framework import serializers
+from .models import Category, Tag
 
+
+class TagSerializer(serializers.Serializer):
+    id = serializers.IntegerField()
+    name = serializers.CharField(max_length=255)
+    slug = serializers.SlugField()
 
 class RecipeSerializer(serializers.Serializer):
     id = serializers.IntegerField()
     title = serializers.CharField(max_length=65)
     description = serializers.CharField(max_length=165)
-    # troca o nome no serializer, mas usando o campo do model
     public = serializers.BooleanField(source='is_published')
-    # mesmo coisa do anterior mas pega masi de um campo do model
     preparation = serializers.SerializerMethodField()
-    # get_ antes do nome de cima
+    category_name = serializers.StringRelatedField(source='category')
+    id_category = serializers.PrimaryKeyRelatedField(source='category', queryset=Category.objects.all())
+    author_name = serializers.StringRelatedField(source='author')
+    id_author = serializers.PrimaryKeyRelatedField(source='author', queryset=User.objects.all())
+    tags = serializers.PrimaryKeyRelatedField(many=True, queryset=Tag.objects.all())
+    tags_objects = TagSerializer(source='tags', many=True)
+
     def get_preparation(self, Recipe):
         return f"{Recipe.preparation_time} {Recipe.preparation_time_unit}"
