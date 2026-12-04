@@ -1,7 +1,6 @@
-from django.contrib.auth.models import User
 from rest_framework import serializers
-from .models import Category, Tag, Recipe
-
+from django.utils.text import slugify
+from .models import Tag, Recipe
 
 class TagSerializer(serializers.ModelSerializer):
     class Meta:
@@ -21,8 +20,7 @@ class RecipeSerializer(serializers.ModelSerializer):
             'preparation_steps_is_html', 'cover', 'preparation',
             'public', 'tags_objects', 'tags', 'tag_links',
         ]
-        
-    
+
     # Ter abaixo APENAS campos personalizados /// read_only=True, apenas para leitura, não para escrita
     public = serializers.BooleanField(source='is_published', read_only=True)
     preparation = serializers.SerializerMethodField(read_only=True)
@@ -33,3 +31,31 @@ class RecipeSerializer(serializers.ModelSerializer):
 
     def get_preparation(self, Recipe):
         return f"{Recipe.preparation_time} {Recipe.preparation_time_unit}"
+    def validate_title(self, value):
+        title = value
+        if len(title) < 5:
+            raise serializers.ValidationError(
+                'O título deve ter pelo menos 5 caracteres.'
+            )
+
+        slug = slugify(value)
+        if Recipe.objects.filter(slug=slug).exists():
+            raise serializers.ValidationError(
+                'Já existe uma receita com esse slug.'
+            )
+        return title
+
+    def validate(self, attrs):
+        super_validate = super().validate(attrs)
+        title = attrs.get('title')
+        description = attrs.get('description')
+
+        if title == description:
+            raise serializers.ValidationError(
+                {
+                    "title": ["Posso", "ter", "mais de um erro"],
+                    "description": ["Posso", "ter", "mais de um erro"],
+                }
+            )
+
+        return super_validate

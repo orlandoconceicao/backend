@@ -1,9 +1,7 @@
-from django.core.exceptions import ValidationError
 from django.db.models.functions import Concat
 from django.contrib.auth.models import User
 from django.db.models import F, Value
 from django.utils.text import slugify
-from collections import defaultdict
 from django.conf import settings
 from django.urls import reverse
 from django.db import models
@@ -43,7 +41,7 @@ class Recipe(models.Model):
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now_add=True)
     is_published = models.BooleanField(default=False)
-    cover = models.ImageField(upload_to="recipes/covers/%Y/%m/%d/", blank=True)
+    cover = models.ImageField(upload_to="recipes/covers/%Y/%m/%d/")
     category = models.ForeignKey(
         Category, on_delete=models.SET_NULL, null=True, blank=True, default=None
     )
@@ -88,16 +86,4 @@ class Recipe(models.Model):
             except FileNotFoundError:
                 ...
         return saved
-
-
-    def clean(self, *args, **kwargs):
-        error_messages = defaultdict(list)
-        recipe_from_db = Recipe.objects.filter(title__iexact=self.title).first()
-        
-        if recipe_from_db:
-            if recipe_from_db.id != self.pk:
-                error_messages["title"].append("Já existe uma receita com esse título.")
-                
-        if error_messages:
-            raise ValidationError(error_messages)
             
