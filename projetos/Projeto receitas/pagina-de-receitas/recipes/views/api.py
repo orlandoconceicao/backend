@@ -7,7 +7,7 @@ from tags.models import Tag
 from ..models import Recipe
 
 
-@api_view(http_method_names=["get", "post"])
+@api_view(["GET", "POST"])
 def recipe_api_list(request):
     if request.method == "GET":
         recipes = Recipe.objects.get_published()[:10]
@@ -24,18 +24,32 @@ def recipe_api_list(request):
         return Response(serializer.data, status=status.HTTP_201_CREATED)
 
 
-@api_view()
+@api_view(["GET", "PATCH", "DELETE"])
 def recipe_api_detail(request, pk):
     recipe = Recipe.objects.get_published().filter(pk=pk).first()
-
-    if recipe:
+    if request.method == "GET":
         serializer = RecipeSerializer(
             instance=recipe,
+            many=False,
             context={"request": request},
         )
         return Response(serializer.data)
-    else:
-        return Response({"detail": "Não encontrado."}, status=status.HTTP_404_NOT_FOUND)
+    
+    elif request.method == "PATCH":
+        serializer = RecipeSerializer(
+                instance=recipe,
+                data=request.data,
+                many=False,
+                context={"request": request},
+                partial=True,
+            )
+        serializer.is_valid(raise_exception=True)
+        serializer.save()
+        return Response(serializer.data)
+    
+    elif request.method == "DELETE":
+        recipe.delete()
+        return Response(status=status.HTTP_204_NO_CONTENT)
 
 
 @api_view()

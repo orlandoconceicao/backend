@@ -1,6 +1,8 @@
 from rest_framework import serializers
 from django.utils.text import slugify
 from .models import Tag, Recipe
+from authors.validators import AuthorsRecipeValidator
+
 
 class TagSerializer(serializers.ModelSerializer):
     class Meta:
@@ -29,8 +31,10 @@ class RecipeSerializer(serializers.ModelSerializer):
     tag_links = serializers.HyperlinkedRelatedField(
         source='tags', view_name='recipes:tag_api_v2_tag', many=True, read_only=True)
 
+
     def get_preparation(self, Recipe):
         return f"{Recipe.preparation_time} {Recipe.preparation_time_unit}"
+
 
     def validate_title(self, value):
         title = value
@@ -45,17 +49,30 @@ class RecipeSerializer(serializers.ModelSerializer):
                 'Já existe uma receita com esse slug.'
             )
         return title
+    
+    
     def validate(self, attrs):
+        if self.instance is not None and attrs.get('servings') is None:
+            attrs['servings'] = self.instance.servings
+            
+        if self.instance is not None and attrs.get('preparation_time') is None:
+                    attrs['preparation_time'] = self.instance.preparation_time
+        
         super_validate = super().validate(attrs)
-        title = attrs.get('title')
-        description = attrs.get('description')
-
-        if title == description:
-            raise serializers.ValidationError(
-                {
-                    "title": ["Posso", "ter", "mais de um erro"],
-                    "description": ["Posso", "ter", "mais de um erro"],
-                }
-            )
-
+        AuthorsRecipeValidator(
+            data=attrs,
+            ErrorClass=serializers.ValidationError,
+        )
         return super_validate
+    
+    
+    def save(self, **kwargs):
+        return super().save(**kwargs)
+    
+    
+    def create(self, validated_data):
+        return super().create(validated_data)
+    
+    
+    def update(self, instance, validated_data):
+        return super().update(instance, validated_data)
