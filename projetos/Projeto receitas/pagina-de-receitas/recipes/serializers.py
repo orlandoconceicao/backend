@@ -14,8 +14,13 @@ class TagSerializer(serializers.ModelSerializer):
 class RecipeSerializer(serializers.ModelSerializer):
     class Meta:
         model = Recipe
-        fields = ['author','id', 'title', 'description', 'category', 'preparation', 'public', 
-                  'tags_objects' , 'tags', 'tag_links']
+        fields = [
+            'author', 'id', 'title', 'description', 'category',
+            'preparation_time', 'preparation_time_unit',
+            'servings', 'servings_unit', 'preparation_steps',
+            'preparation_steps_is_html', 'cover', 'preparation',
+            'public', 'tags_objects', 'tags', 'tag_links',
+        ]
         
     
     # Ter abaixo APENAS campos personalizados /// read_only=True, apenas para leitura, não para escrita
