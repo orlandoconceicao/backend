@@ -31,6 +31,7 @@ class RecipeSerializer(serializers.ModelSerializer):
 
     def get_preparation(self, Recipe):
         return f"{Recipe.preparation_time} {Recipe.preparation_time_unit}"
+
     def validate_title(self, value):
         title = value
         if len(title) < 5:
@@ -44,7 +45,6 @@ class RecipeSerializer(serializers.ModelSerializer):
                 'Já existe uma receita com esse slug.'
             )
         return title
-
     def validate(self, attrs):
         super_validate = super().validate(attrs)
         title = attrs.get('title')

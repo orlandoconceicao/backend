@@ -1,11 +1,8 @@
-from collections import defaultdict
-
-from django import forms
+from authors.validators import AuthorsRecipeValidator
 from django.core.exceptions import ValidationError
-
-from recipes.models import Recipe
 from utils.django_forms import add_attr
-from utils.strings import is_positive_number
+from recipes.models import Recipe
+from django import forms
 
 
 class AuthorsRecipeForm(forms.ModelForm):
@@ -112,47 +109,7 @@ class AuthorsRecipeForm(forms.ModelForm):
         for field_name in ('preparation_steps', 'cover'):
             add_attr(self.fields[field_name], 'class', 'span-2')
 
-
-        # Acumula os erros dos campos para apresentá-los na mesma validação.
-        self._validation_errors = defaultdict(list)
-
     def clean(self, *args, **kwargs):
         super_clean = super().clean(*args, **kwargs)
-        cleaned_data = self.cleaned_data
-        title = cleaned_data.get('title')
-        description = cleaned_data.get('description')
-
-        # A comparação entre campos precisa ocorrer na validação geral do formulário.
-        if title and description and title.casefold() == description.casefold():
-            self._validation_errors['title'].append('O título deve ser diferente da descrição.')
-            self._validation_errors['description'].append('A descrição deve ser diferente do título.')
-
-        if self._validation_errors:
-            raise ValidationError(dict(self._validation_errors))
+        AuthorsRecipeValidator(self.cleaned_data, ErrorClass=ValidationError)
         return super_clean
-
-    def clean_title(self):
-        title = self.cleaned_data.get('title')
-        if len(title) < 5:
-            self._validation_errors['title'].append('O título deve conter no mínimo 5 caracteres.')
-        return title
-
-    def clean_description(self):
-        description = self.cleaned_data.get('description')
-        if len(description) < 5:
-            self._validation_errors['description'].append('A descrição deve conter no mínimo 5 caracteres.')
-        return description
-
-    def clean_preparation_time(self):
-        field_name = 'preparation_time'
-        field_value = self.cleaned_data.get(field_name)
-        if not is_positive_number(field_value):
-            self._validation_errors[field_name].append('O tempo de preparo deve ser um número positivo.')
-        return field_value
-
-    def clean_servings(self):
-        field_name = 'servings'
-        field_value = self.cleaned_data.get(field_name)
-        if not is_positive_number(field_value):
-            self._validation_errors[field_name].append('A quantidade deve ser um número positivo.')
-        return field_value
