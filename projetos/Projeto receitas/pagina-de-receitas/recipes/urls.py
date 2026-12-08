@@ -27,5 +27,5 @@ urlpatterns = [
     path('recipes/api/token/refresh/', TokenRefreshView.as_view(), name='token_refresh'),
     path('recipes/api/token/verify/', TokenVerifyView.as_view(), name='token_verify'),
     
-    path('', include(recipe_api_v2_router)),
+    path('', include(recipe_api_v2_router.urls)),
 ]
