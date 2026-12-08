@@ -14,7 +14,7 @@ from rest_framework import status
 
 
 class RecipeAPIv2Pagination(PageNumberPagination):
-    page_size = 1
+    page_size = 3
 
 
 class RecipeAPIv2ViewSet(ModelViewSet):
