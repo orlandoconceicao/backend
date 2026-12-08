@@ -1,6 +1,8 @@
+from rest_framework_simplejwt.authentication import JWTAuthentication
 from rest_framework.permissions import IsAuthenticatedOrReadOnly
 from rest_framework.pagination import PageNumberPagination
 from ..serializers import RecipeSerializer, TagSerializer
+from rest_framework.renderers import JSONRenderer
 from rest_framework.viewsets import ModelViewSet
 from rest_framework.decorators import api_view
 from django.shortcuts import get_object_or_404
@@ -20,11 +22,13 @@ class RecipeAPIv2ViewSet(ModelViewSet):
     serializer_class = RecipeSerializer
     pagination_class = RecipeAPIv2Pagination
     permission_classes = [IsAuthenticatedOrReadOnly, ]
+    authentication_classes = [JWTAuthentication, ]
+    renderer_classes = [JSONRenderer]
     http_method_names = ['get', 'options', 'head', 'patch', 'post', 'delete']
 
     def get_queryset(self):
         qs = super().get_queryset()
-        category_id = self.request.queryset_params.get("category_id", "")
+        category_id = self.request.query_params.get("category_id", "")
         if category_id != "" and category_id.isnumeric():
             qs = qs.filter(category_id=category_id)
 
@@ -58,7 +62,7 @@ class RecipeAPIv2ViewSet(ModelViewSet):
         serializer = RecipeSerializer(
             instance=recipe,
             data=request.data,
-            many=false,
+            many=False,
             context={"request": request},
             partial=True,
         )
