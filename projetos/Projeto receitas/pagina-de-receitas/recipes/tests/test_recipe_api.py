@@ -5,8 +5,13 @@ from unittest.mock import patch
 
 
 class RecipeAPIv2Test(test.APITestCase, RecipeMixing):
-    def get_recipe_api_list(self, reverse_result=None):
+    def get_recipe_reverse_url(self, reverse_result=None):
         api_url = reverse_result or reverse("recipes:recipes_api-list")
+        return api_url
+    
+    
+    def get_recipe_api_list(self, reverse_result=None):
+        api_url = self.get_recipe_reverse_url(reverse_result=None)
         response = self.client.get(api_url)
         return response
 
@@ -50,7 +55,13 @@ class RecipeAPIv2Test(test.APITestCase, RecipeMixing):
         recipes[0].category = category_not_wanted
         recipes[0].save()
         # Action: get recipes by wanted category_id
-        api_url = reverse("recipes:recipes_api-list") + f"?category={category_wanted.id}"
+        api_url = reverse("recipes:recipes_api-list") + f"?category_id={category_wanted.id}"
         response = self.get_recipe_api_list(reverse_result=api_url)
         # We should only see recipes from the wanted category
         self.assertEqual(len(response.data.get('results')), 9)
+
+    
+    def test_recipe_api_list_user_must_send_jwt_token_to_create_recipe(self):
+        api_url = self.get_recipe_reverse_url()
+        response = self.client.post(api_url)
+        self.assertEqual(response.status_code, 401)
