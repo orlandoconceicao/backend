@@ -73,7 +73,11 @@ class RecipeMixing:
             cover=cover,
         )
         
-    def make_recipe_in_batch(self, qtd=10):
+    def make_recipe_in_batch(self, qtd=None, count=None):
+        if count is not None:
+            qtd = count
+        if qtd is None:
+            qtd = 10
         recipes = []
         for i in range(qtd):
             kwargs = {

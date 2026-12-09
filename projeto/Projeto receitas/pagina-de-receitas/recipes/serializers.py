@@ -27,6 +27,7 @@ class RecipeSerializer(serializers.ModelSerializer):
     public = serializers.BooleanField(source='is_published', read_only=True)
     preparation = serializers.SerializerMethodField(read_only=True)
     category = serializers.StringRelatedField(read_only=True)
+    cover = serializers.ImageField(required=False)
     tags_objects = TagSerializer(source='tags', many=True, read_only=True)
     tag_links = serializers.HyperlinkedRelatedField(
         source='tags', view_name='recipes:tag_api_v2_tag', many=True, read_only=True)
